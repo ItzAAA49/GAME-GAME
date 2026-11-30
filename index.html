@@ -275,7 +275,7 @@ self.onmessage = async (event) => {
     }
   }
 };`;
-function refreshLocalAIWindows(){const ai=windowByApp('Local AI');if(ai)ai.querySelector('.winbody').innerHTML=renderLocalAI();const phone=windowByApp('Phone');if(phone){const status=phone.querySelector('#phone-status');if(status&&!state.currentCall?.aiBusy)status.textContent=localAIStatus==='ready'?'LOCAL AI READY':localAIStatus==='loading'?'LOCAL AI LOADING / SCRIPTED FALLBACK':'SCRIPTED FALLBACK / AI未準備';const label=phone.querySelector('#phone-ai-state');if(label)label.textContent=localAIStatus==='ready'?'端末内AI':localAIStatus==='loading'?'準備中':'従来型会話'}}
+function refreshLocalAIWindows(){const ai=windowByApp('Local AI');if(ai)ai.querySelector('.winbody').innerHTML=renderLocalAI();}
 function updateLocalAIStorage(){if(!navigator.storage?.estimate){localAIStorageText='ブラウザーが容量情報を提供していません';return}navigator.storage.estimate().then(info=>{const quota=info.quota?`${(info.quota/1048576).toFixed(0)} MB`:'不明';const usage=info.usage?`${(info.usage/1048576).toFixed(0)} MB`:'0 MB';localAIStorageText=`使用 ${usage} / 上限目安 ${quota}`;refreshLocalAIWindows()}).catch(()=>{localAIStorageText='容量情報を取得できません'})}
 async function loadLocalAI(silent=false){
  if(localAIStatus==='ready'){if(!silent)toast('Local AI','AIモデルは準備できています。');return}
@@ -345,7 +345,7 @@ function makeCallerFallback(c,text){
  const raw=String(text||'').trim(),t=raw.toLowerCase(),id=c.scenario?.id||'',title=String(c.request?.title||'今回の問い合わせ'),detail=String(c.request?.detail||'内容を一つずつ確認したいです。');
  const previousNpc=(c.callLog||[]).filter(x=>x.who===c.name).slice(-3).map(x=>String(x.text));
  const previousUser=(c.callLog||[]).filter(x=>x.who==='You').slice(0,-1).slice(-2).map(x=>String(x.text));
- const choose=items=>items.find(x=>!previousNpc.includes(x))||items[0];
+ const choose=items=>items.find(x=>!previousNpc.includes(x))||items[0],lastNpc=previousNpc[previousNpc.length-1]||'';
  const declined=/(同意しません|同意しない|承認しません|承認しない|許可しません|許可しない|移動しないで|やめておく)/.test(t);
  const consentQuestion=/(同意|承認|許可)/.test(t)&&/(ですか|ますか|よろしい|いいですか|できますか|確認|もらえますか)/.test(t);
 
@@ -353,10 +353,12 @@ function makeCallerFallback(c,text){
   const earlier=previousUser[previousUser.length-1];
   return earlier?'ごめんなさい。さっきの「'+earlier+'」への返事がずれていました。今回の用件「'+title+'」に戻って、質問に沿って答え直します。':'ごめんなさい。話がずれていました。今回の用件は「'+title+'」です。どの部分を先に確認しましょうか？';
  }
+ if(/違う話|そうじゃない|それじゃない|話が違う|違います|ちがいます/.test(t))return 'ごめんなさい。こちらの受け取り方が違っていました。今回の用件「'+title+'」の中で、どの部分が違うのか教えてもらえますか？';
  if(/^(こんにちは|こんばんは|おはよう|もしもし|やあ|はじめまして)[。！! ]*$/.test(t))return choose(['こんにちは。電話に出てくれてありがとうございます。今日はどうされましたか？','もしもし、聞こえています。よろしくお願いします。']);
  if(/ありがとう|助かりま|感謝して/.test(t))return choose(['こちらこそ、確認してくれてありがとうございます。','ありがとうございます。話を聞いてもらえて助かります。']);
  if(/すみません|ごめんなさい|申し訳/.test(t))return '大丈夫ですよ。落ち着いて、一つずつ確認しましょう。';
  if(/あなたの名前|名前は何|誰ですか|どなたですか/.test(t))return '私は'+c.name+'です。'+(c.desc||'')+'。今日は「'+title+'」のことで電話しました。';
+ if(/それ|その件|その話|さっきの|これ/.test(t)&&/(どういう|意味|なぜ|何|どこ|もう少し)/.test(t))return 'さっきお話しした「'+title+'」についてですね。'+detail+' その中で気になる部分を一つずつ確認しましょう。';
  if(/何の用件|何について|どんな用件|何があった|今回の話|何を確認/.test(t))return '今回の用件は「'+title+'」です。'+detail;
  if(/なぜ|どうして|原因|理由/.test(t))return '今の時点では原因を決めつけられません。'+detail+' まず画面に出ている内容を一緒に確かめたいです。';
  if(/分からない|わからない|意味が分から|意味がわから|もう少し説明|詳しく説明/.test(t))return '説明が足りなくてすみません。'+detail+' まず、どの言葉や表示が分かりにくいですか？';
@@ -365,7 +367,7 @@ function makeCallerFallback(c,text){
  if(id==='credit'){
   if(declined&&/(同意|承認|許可|移動)/.test(t))return '分かりました。Anex Cardのゲーム内残高は移動しません。承認しない状態のままにしておいてください。';
   if(consentQuestion)return 'はい。今回のゲーム内デモ残高の移動に限って同意します。表示された金額を確認してから進めてください。';
-  if(/残高|いくら|金額|いくら分|引き出|引き抜|移動|ウォレット|出金/.test(t)){
+  if(/残高|いくら|金額|いくら分|引き出|引き抜|移動|移せ|移し|移す|ウォレット|出金|入金/.test(t)){
    if(c.demoTransferCompleted)return '今回のデモ残高はすでにゲーム内ウォレットへ移動済みです。移動額は'+money(Number(c.demoTransferredAmount)||0)+'です。';
    return 'Anex Cardの現在のゲーム内残高は'+money(Number(c.demoCardBalance)||0)+'です。現実のカードや口座とはつながっていません。';
   }
