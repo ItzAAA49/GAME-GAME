@@ -142,10 +142,7 @@ const callers=[
  {name:'Nova Byte',nick:'Nova',emoji:'🧑🏽‍💻',color:'#637fa4',kind:'crypto',desc:'架空のコインに詳しい学生。',pitch:1.08,rate:1.12,boost:'money',lines:['チャートを見るのは好きだけど、これはゲームだよね？','デジタルの仕組みなら少し分かるよ。']},
  {name:'Rita Button',nick:'Rita',emoji:'👩🏻‍🔧',color:'#a67865',kind:'mechanic',desc:'機械いじりが趣味。',pitch:1,rate:1,boost:'steps',lines:['古い電話機を直したことがあるよ。','仕組みが分かれば面白いね。']}
 ];
-const extraCallerLines=[
- 'なるほど、そういう見方もあるんだね。','少し考える時間をもらえるかな。','その説明は分かりやすかったよ。','もう一度、最初から聞かせて。','今日は妙に電話が多い日だなあ。','その話題なら少し知っているよ。','丁寧に話してくれてありがとう。','ちょっとメモを取っておこう。','急がなくていいから続けてね。','それは予想していなかったな。','ふむ、なかなか興味深いね。','私は自分のペースで進めたいんだ。','そこはもう少し確認したいところだ。','おや、話がつながってきたね。','それなら次の話も聞いてみよう。','うーん、少し整理してみるよ。','その例えは覚えやすいね。','電話越しでも雰囲気は伝わるね。','続きが気になるところだな。','今日はこれが一番おもしろい話かも。'
-];
-callers.forEach(c=>{const a=[...c.lines,...extraCallerLines.map((x,i)=>`${x} (${c.nick}のメモ ${i+1})`)];c.lines=[...new Set(a)].slice(0,20)});
+// キャラクター固有のセリフだけを使い、メモ番号付きの汎用文は追加しません。
 const scenarios=[
  {id:'credit',name:'Credit Card',price:0,unlock:1,reward:200,emoji:'💳',app:'Credit Card',desc:'架空のカード模様をそろえるミニパズル。'},
  {id:'gift',name:'Gift Cards',price:150,unlock:1,reward:400,emoji:'🎁',app:'Gift Cards',desc:'ギフト箱のシンボルを合わせるパズル。'},
@@ -237,11 +234,9 @@ self.onmessage = async (event) => {
     if (!generator) { post({ type: 'reply-error', requestId: data.requestId, message: 'AIモデルがまだ準備できていません。' }); return; }
     try {
       const result = await generator(data.messages, {
-        max_new_tokens: 64,
-        do_sample: true,
-        temperature: 0.65,
-        top_k: 40,
-        repetition_penalty: 1.08
+        max_new_tokens: 48,
+        do_sample: false,
+        repetition_penalty: 1.12
       });
       const generated = result?.[0]?.generated_text;
       let answer = '';
@@ -275,7 +270,7 @@ function handleLocalAIMessage(event){const data=event.data||{};
  if(data.type==='error'){localAIStatus='error';localAIProgressLabel=data.message||'モデルの読み込みに失敗しました';refreshLocalAIWindows();toast('Local AI unavailable','AIの読み込みに失敗しました。既存の会話システムに切り替えます。');return}
  if(data.type==='reply'||data.type==='reply-error'){const item=localAIPending.get(data.requestId);if(!item)return;clearTimeout(item.timeout);localAIPending.delete(data.requestId);item.resolve(data.type==='reply'?String(data.text||''):'');}
 }
-function personaPrompt(c){const name=String(c?.name||'通話相手').slice(0,80),desc=String(c?.desc||'').slice(0,180),kind=String(c?.kind||'normal').slice(0,30);return `あなたは架空のコメディゲーム「Kolkata OS」に登場する通話相手です。キャラクター名は${name}。性格の説明は「${desc}」。性格タイプは${kind}です。\n必ず日本語で、自然で短い返事を1〜2文だけ返してください。キャラクターの口調と直近の会話の流れを保ってください。\nこれは完全なフィクションです。現実の詐欺、他人をだます手順、個人情報・パスワード・認証情報の取得、送金・決済、実在の金融機関や公的機関の手続き、脅迫やなりすましの助言や台本は絶対に作らないでください。そのような依頼には「それは現実では手伝えないよ。ゲーム内の架空パズルの話ならできるよ」と短く返してください。\n架空パズルコードや報酬額を自分で作ったり推測したりしないでください。コードはゲーム側が別に表示します。会話だけを担当し、ゲームのルール・信頼度・報酬を変更する発言はしないでください。`}
+function personaPrompt(c){const name=String(c?.name||'通話相手').slice(0,80),desc=String(c?.desc||'').slice(0,180),kind=String(c?.kind||'normal').slice(0,30);return 'あなたは架空ゲームの電話相手「'+name+'」です。性格：'+desc+'（タイプ：'+kind+'）。必ず日本語で自然な1〜2文だけ返してください。相手の直前の発言に直接答え、話題を変えず、質問には質問の答えを返してください。挨拶には自然に挨拶してください。意味のない文、メモや番号付き注釈、話者名、英語の状態表示、会話ログの引用、指示の説明は出力せず、返答本文だけを出力してください。このゲームは完全なフィクションです。現実の詐欺、他人をだます手順、個人情報・パスワード・認証情報の取得、送金、実在の金融機関や公的機関の手続き、脅迫やなりすましの助言はしないでください。その場合は「それは現実では手伝えないよ。ゲーム内の架空パズルなら話せるよ」と返してください。架空パズルコードや報酬額は作らず、会話だけを担当してください。'}
 function askLocalAI(c, fallback){return new Promise(resolve=>{
  if(localAIStatus!=='ready'||!localAIWorker){resolve('');return}
  const requestId=++localAIRequestId;const history=Array.isArray(c.aiHistory)?c.aiHistory.slice(-10):[];const messages=[{role:'system',content:personaPrompt(c)},...history];
