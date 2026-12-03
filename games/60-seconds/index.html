@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#172f32">
+<title>60 Seconds: Shelter Survival — Research Edition</title>
+<link rel="stylesheet" href="./assets/css/game.css">
+</head>
+<body>
+<div id="app">
+<header class="mast"><div class="brand">60 SECONDS! <small>SHELTER SURVIVAL • FAN-MADE BROWSER GAME</small></div><div class="top-actions"><button class="secondary" id="muteBtn">♪ 音 ON</button><button class="secondary" id="pauseBtn" disabled>一時停止</button><button class="secondary" id="saveBtn" disabled>セーブ</button></div></header>
+<main class="screen">
+<section id="titleScreen">
+<div class="title-layout"><div class="poster"><span class="stamp">EMERGENCY BROADCAST</span><h1>THE<br>LAST<br>60 SECONDS</h1><p>サイレンが鳴った。地下室のドアは開いている。家族も、食料も、時間も足りない。今日の目標は、明日を迎えること。</p><div class="hint" style="color:#d7c79f">1950年代風・架空のサバイバルゲーム / オフライン対応</div></div>
+<div class="title-controls"><h2>避難計画を立てる</h2><div class="field"><label for="modeSelect">ゲームモード</label><select id="modeSelect"><option value="apocalypse">Apocalypse — 本編</option><option value="drill">Atomic Drill — チュートリアル</option><option value="scavenge">Scavenge — 収集スコア</option><option value="survival">Survival — シェルター開始</option><option value="challenge">Challenges — チャレンジ</option></select></div>
+<div class="field hidden" id="challengeField"><label for="challengeSelect">チャレンジ</label><select id="challengeSelect"><option value="scouts">Scouts Honor</option><option value="parenting">Responsible Parenting</option><option value="fitness">Survival of the Fittest</option><option value="dog">A Woman and Her Dog</option><option value="countdown">Final Countdown</option><option value="alone">Shelter Alone</option><option value="collect">収集チャレンジ</option></select></div><div class="field hidden" id="collectGoalField"><label for="collectGoalSelect">収集目標プリセット（17種類）</label><select id="collectGoalSelect"></select></div>
+<div class="field"><label for="difficultySelect">難易度</label><select id="difficultySelect"><option value="easy">Little Boy — 易しい</option><option value="normal" selected>Fat Man — 普通</option><option value="hard">Tsar Bomba — 難しい</option></select></div>
+<div class="field"><label for="operatorSelect">操作キャラクター</label><select id="operatorSelect"><option value="ted">Ted McDoodle</option><option value="dolores">Dolores McDoodle</option></select></div>
+<div class="control-row"><button id="startBtn">避難を開始する</button><button class="secondary" id="continueBtn">続きから</button></div><div class="menu-links"><button class="secondary" id="recordsBtn">記録・実績</button><button class="secondary" id="helpBtn">遊び方</button></div><p class="hint" id="saveHint">ゲームの進行状況と記録は、このブラウザ内に保存されます。</p></div></div>
+</section>
+<section id="scavengeScreen" class="hidden">
+<div class="phase-head"><h2>避難開始 — 家の中</h2><div><span class="chip" id="difficultyChip">FAT MAN</span> <span class="chip" id="slotsChip">荷物 0 / 4</span></div></div>
+<div class="game-grid"><div><div class="canvas-wrap"><canvas id="houseCanvas" width="960" height="600" aria-label="家の見下ろし画面"></canvas><div class="hud-clock"><span>TIME LEFT</span><strong id="clockText">60</strong><span id="phaseClockLabel">秒</span></div></div><div class="touch-controls"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><div class="control-row movement-actions"><button class="secondary" id="interactBtn">E / 拾う・搬入</button><span class="hint">クリックした床へ移動。壁の開口部を通り、対象の近くで操作する。</span></div><div class="message" id="houseMessage">WASD / 矢印キー、または床をクリックして移動。壁は通り抜けられない。ドアの開口部を通って荷物に近づき、Eキーで拾う。</div></div>
+<aside class="side-panel"><h3>搬入済みの物資</h3><div class="item-list" id="collectedList"></div><div><h3 style="margin-top:14px">家の間取り</h3><div class="room-legend"><span>■ リビング</span><span>■ キッチン</span><span>■ バスルーム</span><span>■ 両親の寝室</span><span>■ Mary Janeの部屋</span><span>■ Timmyの部屋</span></div><p class="hint">家族や大きな荷物は複数スロットを使う。4スロットを超える組み合わせは運べない。</p></div></aside></div>
+</section>
+<section id="shelterScreen" class="hidden">
+<div class="shelter-head"><div><span class="chip" id="modeChip">APOCALYPSE</span> <span class="chip" id="dayChip">DAY 1</span></div><div class="statline"><span class="statbox">🥫 スープ <b id="soupStat">0</b></span><span class="statbox">💧 水 <b id="waterStat">0</b></span><span class="statbox">👥 生存 <b id="aliveStat">0</b></span></div></div>
+<div class="shelter-scene" aria-label="地下シェルターの室内">
+<div class="bunker-room"><div class="bunker-ceiling"></div><div class="bunker-light"></div><div class="bunker-warning"></div><div class="bunker-pipe left"></div><div class="bunker-pipe right"></div><div class="bunker-vent"></div><div class="bunker-sign">FALLOUT SHELTER • 1955</div><div class="bunker-hatch"></div><div class="bunker-shelf"><div class="shelf-cans"><i class="shelf-can"></i><i class="shelf-can"></i><i class="shelf-can"></i><i class="shelf-can"></i><i class="shelf-can"></i></div></div><div class="shelter-supplies" id="shelterSupplies"></div><div class="bunker-table"><span class="bunker-mug"></span></div><div class="bunker-cot"></div><div class="family-row" id="familyRow"></div><div class="bunker-floor-mark"></div></div></div>
+<div class="shelter-body"><article class="notebook"><div class="notebook-inner"><div class="scene-label" style="color:#87724b">PERSONAL DIARY • CLASSIFIED</div><h2 id="diaryHeading">DAY 1</h2><div class="diary-text" id="diaryText"></div><div class="choice-area" id="eventChoices"></div></div></article>
+<div><div class="tabs" id="tabs"><button data-tab="ration" class="active">配給</button><button data-tab="explore">探索</button><button data-tab="items">持ち物</button><button data-tab="goals">目標</button><button data-tab="history">日誌記録</button></div><div class="tab-panel" id="tabPanel"></div></div></div>
+<div class="control-row" style="justify-content:space-between;margin-top:14px"><button class="secondary" id="shelterPauseBtn">一時停止</button><button id="nextDayBtn">配給を確定して翌日へ →</button></div>
+</section>
+<section id="endingScreen" class="hidden"><div class="ending"><span class="stamp">FINAL REPORT</span><h1 id="endingTitle">YOU SURVIVED.</h1><div class="score" id="endingDetails"></div><div class="control-row" style="justify-content:center"><button id="againBtn">もう一度プレイ</button><button class="secondary" id="menuBtn">タイトルへ戻る</button></div></div></section>
+</main><div class="footer">A small offline survival story • すべての人物・出来事はフィクションです</div></div>
+<div id="modalRoot" class="hidden"></div><div id="toast" class="toast"></div>
+<script src="./assets/js/game.js" defer></script>
+</body>
+</html>
