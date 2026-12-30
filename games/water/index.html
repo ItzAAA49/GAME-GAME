@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071725"><title>Water — 目隠し水注ぎゲーム</title>
+<style>
+:root{color-scheme:dark;--bg:#061522;--panel:#0c2437;--line:#24465c;--muted:#91aabe;--cyan:#86e4ff;--blue:#43b9ee;--gold:#f4cd83;--red:#ff6d72;font-family:system-ui,"Noto Sans JP",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#174763 0,transparent 48%),linear-gradient(160deg,#071a2a,#061522 58%,#04111d);color:#edf8ff}
+button{font:inherit;color:inherit;cursor:pointer}.wrap{max-width:1120px;margin:auto;padding:24px 20px 46px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.14em}.mark{width:40px;height:40px;border:1px solid #62c9f5;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#144c6b,#09243b);font-size:22px}.eyebrow{font-size:10px;color:#91b7cc;letter-spacing:.18em;font-weight:800}.quiet{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:#0b2031;color:#c5dceb}
+.hero{border:1px solid #315b73;border-radius:25px;padding:clamp(24px,5vw,54px);background:linear-gradient(130deg,rgba(17,58,82,.97),rgba(7,27,44,.96));box-shadow:0 24px 70px #0005;position:relative;overflow:hidden}
+h1{font-size:clamp(56px,12vw,108px);letter-spacing:-.08em;line-height:.9;margin:12px 0;background:linear-gradient(180deg,#fff,#bcefff 55%,#5dc9ef);background-clip:text;color:transparent}
+.lead{color:#b1cbd9;line-height:1.8;max-width:550px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}.primary,.secondary{border:0;border-radius:12px;padding:14px 20px;font-weight:800}.primary{background:linear-gradient(135deg,#9af0ff,#2a9bd7);color:#042033}.secondary{border:1px solid #477087;background:#102e43}
+.panel{margin-top:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#0d2639,#081c2c);padding:20px}
+.hidden{display:none!important}.game-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.game-head h2{margin:0;font-size:20px}.sub{color:var(--muted);font-size:12px}
+.stage{position:relative;background:linear-gradient(#0a2638,#0c2030);border:1px solid #2c5269;border-radius:18px;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:auto;aspect-ratio:800/520;touch-action:none}
+.stage-label{position:absolute;top:12px;left:14px;font-size:11px;letter-spacing:.12em;color:#a6c8d8;background:#061b2ab8;padding:7px 10px;border-radius:8px}
+.hud{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.chip{border:1px solid #25475c;background:#091f30;padding:9px 12px;border-radius:10px;min-width:100px}.chip span{display:block;color:#8eafc2;font-size:10px}.chip b{font-size:19px}
+.controls{display:grid;grid-template-columns:1fr 190px;gap:12px}.pour{min-height:78px;background:linear-gradient(130deg,#a8f0ff,#41b8e9);color:#062238;border:0;border-radius:14px;font-size:20px;font-weight:900;touch-action:none;user-select:none}.pour small{display:block;font-size:11px;font-weight:700;opacity:.7}.finish{border:1px solid #876b41;background:#392f23;border-radius:14px;color:#ffe6b5;font-weight:800;font-size:14px}.hint{font-size:11px;color:#819eae;line-height:1.7;margin:10px 2px}
+.result{text-align:center;padding:20px}.result .big{font-size:clamp(42px,9vw,72px);font-weight:900;color:#c9f4ff;margin:6px}.badge{color:#f3d390;font-size:12px;letter-spacing:.14em;font-weight:900}.bar{height:7px;background:#142f42;border-radius:9px;overflow:hidden;margin:18px auto;max-width:400px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#49bde9,#d6faff);width:0}
+@media(max-width:660px){.wrap{padding:16px 12px 32px}.hero{padding:25px 20px}.controls{grid-template-columns:1fr 120px}.pour{font-size:17px}.finish{font-size:12px}.panel{padding:13px}.chip{min-width:80px;flex:1}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="mark">滴</div><div>WATER <div class="eyebrow">PRECISION POURING CHALLENGE</div></div></div><button class="quiet" id="homeBtn">タイトルへ</button></header>
+<section id="home" class="hero"><div class="eyebrow">THE ART OF THE LAST DROP</div><h1>Water.</h1><p class="lead">見えない水位を、音と感覚だけで見極める。注ぐ、止める、祈る。縁ギリギリを狙う水注ぎチャレンジ。</p><div class="actions"><button class="primary" id="startBlind">目隠しチャレンジを始める　→</button><button class="secondary" id="startPractice">練習モード</button></div><p class="hint">操作は長押しだけ。ボタンを押している間だけ水が注がれ、離しても空中の水滴は落ち続けます。</p></section>
+<section id="game" class="panel hidden"><div class="game-head"><div><div class="eyebrow">SOLO CHALLENGE</div><h2 id="modeTitle">目隠しチャレンジ</h2></div><div class="sub">VESSEL 001 · TUMBLER</div></div>
+<div class="stage"><canvas id="scene" width="800" height="520"></canvas><div class="stage-label" id="stageLabel">BLIND VESSEL</div></div>
+<div class="hud"><div class="chip"><span>注水時間</span><b id="time">0.00s</b></div><div class="chip"><span>状態</span><b id="status">準備完了</b></div><div class="chip"><span>粒子数</span><b id="count">0</b></div></div>
+<div class="controls"><button class="pour" id="pour"><span>注ぐ</span><small>PRESS & HOLD · SPACE</small></button><button class="finish" id="finish">FINISH<br><small>測定する ↗</small></button></div><p class="hint">マウス・タッチ・スペースキーで注水。水滴が縁を越えて外壁の外へ落ちると失敗です。目隠しモードでは水面と水量は見えません。</p>
+</section>
+<section id="outcome" class="panel hidden result"><div class="badge" id="resultBadge">RESULT</div><h2 id="resultTitle">測定完了</h2><div class="big" id="remaining">残り 0.0cm</div><p class="sub" id="resultText"></p><div class="bar"><i id="fillbar"></i></div><p id="scoreText"></p><div class="actions" style="justify-content:center"><button class="primary" id="again">もう一度</button><button class="secondary" id="toTitle">タイトルへ</button></div></section>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');
+const W=800,H=520, vessel={left:285,right:515,top:205,bottom:445,inner:16,capacity:520,heightCm:12,pxPerCm:20};
+let particles=[],running=false,blind=true,pressed=false,finished=false,spilled=false,elapsed=0,last=0,acc=0,raf=0,emit=0,audio=null,quality=420,waterMl=0,score=0;
+const random=(a,b)=>a+Math.random()*(b-a);
+function sound(freq=420,duration=.08,vol=.035){try{audio??=new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch{}}
+function reset(isBlind){cancelAnimationFrame(raf);particles=[];running=true;blind=isBlind;pressed=false;finished=false;spilled=false;elapsed=0;last=0;acc=0;emit=0;waterMl=0;score=0;$('home').classList.add('hidden');$('outcome').classList.add('hidden');$('game').classList.remove('hidden');$('modeTitle').textContent=blind?'目隠しチャレンジ':'練習モード';$('stageLabel').textContent=blind?'BLIND VESSEL':'PRACTICE · VISIBLE';$('status').textContent='準備完了';$('time').textContent='0.00s';$('count').textContent='0';tick(0)}
+function startPour(){if(!running||finished||spilled||pressed)return;pressed=true;sound(260,.04,.015);$('status').textContent='注水中';$('pour').style.filter='brightness(1.12)'}
+function stopPour(){if(!pressed)return;pressed=false;$('status').textContent='水滴落下中';$('pour').style.filter=''}
+function makeParticle(){const n=particles.length;if(n>=quality)return;particles.push({x:400+random(-2,2),y:126,vx:random(-5,5),vy:random(20,45),r:3.5,life:0,ml:vessel.capacity/quality*.88})}
+function shapeAt(y){const t=Math.max(0,Math.min(1,(y-vessel.top)/(vessel.bottom-vessel.top)));return {l:vessel.left+26*(1-t),r:vessel.right-26*(1-t)}}
+function inVessel(x,y){const s=shapeAt(y);return y>=vessel.top&&y<=vessel.bottom&&x>s.l+vessel.inner&&x<s.r-vessel.inner}
+function step(dt){if(pressed){emit+=dt*(22+Math.min(elapsed,1)*180);while(emit>=1){makeParticle();emit-=1}}elapsed+=dt;
+for(const p of particles){p.life+=dt;p.vy=Math.min(780,p.vy+740*dt);p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.998;
+if(inVessel(p.x,p.y)){const s=shapeAt(p.y);if(p.x<s.l+vessel.inner+p.r){p.x=s.l+vessel.inner+p.r;p.vx=Math.abs(p.vx)*.24}if(p.x>s.r-vessel.inner-p.r){p.x=s.r-vessel.inner-p.r;p.vx=-Math.abs(p.vx)*.24}if(p.y>vessel.bottom-p.r){p.y=vessel.bottom-p.r;p.vy=-Math.abs(p.vy)*.12}}
+}
+const live=particles.filter(p=>p.life<7&&p.y<H+30);particles=live;
+// A spill is only confirmed after a droplet falls below the rim and outside the actual vessel wall.
+for(const p of particles){if(p.y>vessel.top+8&&p.y<vessel.bottom+20&&!inVessel(p.x,p.y)&&p.x<vessel.left-2||p.y>vessel.top+8&&p.y<vessel.bottom+20&&!inVessel(p.x,p.y)&&p.x>vessel.right+2){spilled=true;break}}
+waterMl=particles.reduce((sum,p)=>sum+(inVessel(p.x,p.y)?p.ml:0),0);
+if(waterMl>vessel.capacity*1.02)spilled=true;
+$('time').textContent=elapsed.toFixed(2)+'s';$('count').textContent=String(particles.length);
+if(!blind){$('status').textContent=Math.round(Math.min(100,waterMl/vessel.capacity*100))+'%';}
+if(spilled){stopPour();running=false;sound(110,.5,.07);$('status').textContent='こぼれた！';setTimeout(()=>showResult(false),450)}
+}
+function surfaceY(){const inside=particles.filter(p=>inVessel(p.x,p.y)).sort((a,b)=>a.y-b.y);if(!inside.length)return vessel.bottom-2;const n=Math.max(1,Math.ceil(inside.length*.05));return inside.slice(0,n).reduce((s,p)=>s+p.y,0)/n}
+function draw(){ctx.clearRect(0,0,W,H);const grd=ctx.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#0d2c40');grd.addColorStop(1,'#071a28');ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+// Faucet
+ctx.strokeStyle='#9bb8c8';ctx.lineWidth=14;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(340,70);ctx.lineTo(340,95);ctx.quadraticCurveTo(340,111,356,111);ctx.lineTo(422,111);ctx.quadraticCurveTo(440,111,440,128);ctx.lineTo(440,139);ctx.stroke();ctx.strokeStyle='#e2f4fc';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(331,70);ctx.lineTo(331,92);ctx.stroke();ctx.fillStyle='#e5f5fb';ctx.fillRect(420,135,40,9);
+if(pressed){ctx.strokeStyle='rgba(105,217,255,.7)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(440,144);ctx.lineTo(400,198);ctx.stroke()}
+ctx.fillStyle='#193b50';ctx.fillRect(160,446,480,20);ctx.fillStyle='#496f83';ctx.fillRect(170,466,460,8);
+// Vessel silhouette; the shape stays exact when blind.
+const visible=!blind||finished;ctx.save();ctx.beginPath();ctx.moveTo(311,205);ctx.lineTo(338,445);ctx.lineTo(462,445);ctx.lineTo(489,205);ctx.closePath();ctx.fillStyle=visible?'rgba(128,194,216,.13)':'#02070c';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=visible?'#a3c6d7':'#4b7187';ctx.stroke();ctx.restore();
+if(visible){const sy=surfaceY();ctx.save();ctx.beginPath();ctx.moveTo(330,sy);ctx.lineTo(470,sy);ctx.lineTo(462,445);ctx.lineTo(338,445);ctx.closePath();ctx.fillStyle='rgba(81,190,235,.42)';ctx.fill();ctx.restore()}
+for(const p of particles){ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(154,231,255,.88)';ctx.fill();ctx.strokeStyle='rgba(236,252,255,.8)';ctx.lineWidth=1;ctx.stroke()}
+if(blind&&!finished){ctx.fillStyle='rgba(145,193,215,.8)';ctx.font='12px system-ui';ctx.fillText('水面は見えません',334,488)}
+}
+function tick(t){if(!running)return;if(!last)last=t;let dt=Math.min(.05,(t-last)/1000);last=t;acc+=dt;const fixed=1/120;let loops=0;while(acc>=fixed&&loops<8){step(fixed);acc-=fixed;loops++}draw();if(running)raf=requestAnimationFrame(tick)}
+function showResult(success){finished=true;running=false;stopPour();$('game').classList.add('hidden');$('outcome').classList.remove('hidden');const sy=surfaceY();const remaining=Math.max(0,(sy-vessel.top)/vessel.pxPerCm);const fill=Math.min(100,waterMl/vessel.capacity*100);score=success?Math.floor(fill*10+Math.max(0,2-remaining)*500+(remaining<=.1?2000:0)):0;
+$('resultTitle').textContent=success?'測定完了':'ゲームオーバー';$('resultBadge').textContent=success?(remaining<=.1?'PERFECT POUR':'RESULT'):'SPILLED';$('remaining').textContent=success?'残り '+remaining.toFixed(1)+'cm':'こぼれてしまった';$('resultText').textContent=success?'水面が静まったところで測定しました。容器の正体はタンブラーでした。':'水が容器の外へ出ました。もう少し早く止めましょう。';$('fillbar').style.width=fill+'%';$('scoreText').textContent=success?'満水率 '+fill.toFixed(1)+'%　｜　スコア '+score.toLocaleString()+' 点':'スコア対象外';if(success)sound(740,.22,.04);blind=false;draw()}
+function finish(){if(!running||finished||spilled)return;stopPour();finished=true;running=false;$('status').textContent='測定中…';let waited=0;const settle=()=>{draw();waited+=100;if(waited<500){setTimeout(settle,100)}else showResult(true)};settle()}
+$('startBlind').addEventListener('click',()=>reset(true));$('startPractice').addEventListener('click',()=>reset(false));$('finish').addEventListener('click',finish);$('again').addEventListener('click',()=>reset(blind));$('toTitle').addEventListener('click',()=>{$('outcome').classList.add('hidden');$('home').classList.remove('hidden')});$('homeBtn').addEventListener('click',()=>{stopPour();running=false;cancelAnimationFrame(raf);$('game').classList.add('hidden');$('outcome').classList.add('hidden');$('home').classList.remove('hidden')});
+const pour=$('pour');pour.addEventListener('pointerdown',e=>{e.preventDefault();pour.setPointerCapture?.(e.pointerId);startPour()});for(const ev of ['pointerup','pointercancel','lostpointercapture','pointerleave'])pour.addEventListener(ev,stopPour);window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&$('game').classList.contains('hidden')===false){e.preventDefault();startPour()}if(e.code==='Enter'&&!$('game').classList.contains('hidden'))finish()});window.addEventListener('keyup',e=>{if(e.code==='Space')stopPour()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&pressed)stopPour()});draw();
+})();
+</script></body></html>
