@@ -99,7 +99,8 @@
 </div></div>
 <nav class="bottom" id="bottom"><button class="active" data-screen="home"><span>⌂</span>ホーム</button><button data-screen="catalog"><span>▦</span>図鑑</button><button data-screen="market"><span>↗</span>市場</button><button data-screen="battle"><span>⚔</span>バトル</button></nav>
 <div class="modalback" id="starterModal"><div class="modal"><div class="eyebrow" style="color:#7386ac">FIRST CHOICE</div><h2>最初のタイプを選ぼう</h2><p class="muted">選んだタイプのカードを5枚受け取ります。別タイプもパックで入手できます。</p><div class="startergrid"><button class="starter" onclick="starter('IT')"><div style="font-size:26px">⌘</div><strong>IT</strong><small>Apple・Microsoftなど</small></button><button class="starter" onclick="starter('ゲーム')"><div style="font-size:26px">✦</div><strong>ゲーム</strong><small>任天堂・Sonyなど</small></button><button class="starter" onclick="starter('自動車')"><div style="font-size:26px">◉</div><strong>自動車</strong><small>Toyota・Teslaなど</small></button></div></div></div>
-<div class="modalback" id="pullModal"><div class="modal pack-modal"><div class="pack-heading"><div class="eyebrow" style="color:#7386ac">COMPANY PACK OPENING</div><span class="badge" id="packCounter">7 CARDS</span></div><h2 id="pullTitle">パック開封</h2><p id="pullText" class="muted">パックを開封して、カードを1枚ずつめくろう。</p><div class="pack-scene" id="packScene"><div class="pack-visual" id="packVisual"><div class="pack-seal">COMPANY ARENA · COLLECTION</div><div class="pack-word">COMPANY<br>CARDS</div><div class="pack-sub">7 CARDS INSIDE</div><div class="pack-band"></div></div></div><div class="pack-reveal" id="packReveal" style="display:none"></div><div class="actions pack-action-row"><button class="btn blue" id="packNext" onclick="packAction()">パックを開封する</button><button class="btn pale" onclick="closePull()">閉じる</button></div><div class="logo-credit">会社ロゴ：CompaniesLogo掲載SVG（EAはSimple Icons）。各社の商標・ロゴの権利は各権利者に帰属します。</div></div></div>
+<div class="modalback" id="pullModal"><div class="modal pack-modal"><div class="pack-heading"><div class="eyebrow" style="color:#7386ac">COMPANY PACK OPENING</div><span class="badge" id="packCounter">7 CARDS</span></div><h2 id="pullTitle">パック開封</h2><p id="pullText" class="muted">パックを開封して、カードを1枚ずつめくろう。</p><div class="pack-scene" id="packScene"><div class="pack-visual" id="packVisual"><div class="pack-seal">COMPANY ARENA · COLLECTION</div><div class="pack-word">COMPANY<br>CARDS</div><div class="pack-sub">7 CARDS INSIDE</div><div class="pack-band"></div></div></div><div class="pack-reveal" id="packReveal" style="display:none"></div><div class="actions pack-action-row"><button class="btn blue" id="packNext" onclick="packAction()">パックを開封する</button><button class="btn pale" onclick="closePull()">閉じる</button></div><div class="logo-credit">会社ロゴ：既存35社は高解像度SVGを維持。追加企業はSimple Iconsまたは各社サイトのファビコンを検索参照し、読み込みに失敗した場合は頭文字表示に切り替えます。ロゴ・商標の権利は各権利者に帰属します。</div></div></div>
+<script src="./company-data.js"></script>
 <script>
 const TYPES=["IT","自動車","金融","小売","エネルギー","ゲーム","サブスク"];
 const COLORS={"IT":"#3976d5","自動車":"#c64e53","金融":"#b38b2c","小売":"#d77c37","エネルギー":"#c5a42d","ゲーム":"#8054c5","サブスク":"#c56c9e"};
@@ -141,13 +142,20 @@ const DB=[
 {id:"salesforce",n:"Salesforce",e:"Salesforce, Inc.",t:"サブスク",r:"A",p:12000,l:"salesforce",d:"営業、顧客管理、マーケティング、分析などのクラウドソフトウェアを提供。",a:"CRM連携",h:125,x:110},
 {id:"disney",n:"The Walt Disney Company",e:"The Walt Disney Company",t:"サブスク",r:"A",p:12000,l:"disney",d:"映像・配信、テーマパーク、スポーツ、消費者向け商品などを展開。",a:"オリジナル作品",h:130,x:110}
 ];
-const MAP=Object.fromEntries(DB.map(c=>[c.id,c]));const empty=()=>({started:false,starter:"",cash:100000,owned:{},shares:{},freeAt:0,packs:0,selected:[],wins:0,losses:0});
+const LOGO_FALLBACKS={};
+const TYPE_ORDER=["IT","自動車","金融","小売","エネルギー","ゲーム","サブスク"];
+let MAP=Object.fromEntries(DB.map(c=>[c.id,c]));const empty=()=>({started:false,starter:"",cash:100000,owned:{},shares:{},freeAt:0,packs:0,selected:[],wins:0,losses:0});
 let S=(()=>{try{return Object.assign(empty(),JSON.parse(localStorage.getItem("companyArenaPreview")||"{}"))}catch(e){return empty()}})();
 const money=n=>"¥"+Math.floor(n).toLocaleString("ja-JP");function save(){localStorage.setItem("companyArenaPreview",JSON.stringify(S));header()}
 function header(){document.getElementById("money").textContent=Math.floor(S.cash).toLocaleString("ja-JP")}
 function esc(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function qty(id){return S.owned[id]||0}function stock(id){return S.shares[id]||0}function up(id){return stock(id)>=1000?2:stock(id)>=100?1:0}
-function logoMarkup(c){const src=LOGO_ASSETS[c.id];const letter=(c.n||c.e||"?").replace(/[（(].*/, "").trim().slice(0,1);const img=src?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+src+'" alt="'+esc(c.n)+' logo" onload="this.previousElementSibling.remove()" onerror="this.remove()">':'';return '<div class="logo" style="--tone:'+COLORS[c.t]+'"><div class="fallback">'+esc(letter)+'</div>'+img+'</div>'}
+function logoMarkup(c){
+const src=LOGO_ASSETS[c.id],fallback=LOGO_FALLBACKS[c.id]||"";
+const letter=(c.n||c.e||"?").replace(/[（(].*/, "").trim().slice(0,1);
+const img=src?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="${esc(fallback)}" src="${esc(src)}" alt="${esc(c.n)} logo" onload="this.previousElementSibling.remove()" onerror="if(this.dataset.fallback){const next=this.dataset.fallback;this.dataset.fallback='';this.src=next}else{this.remove()}">`:"";
+return `<div class="logo" style="--tone:${COLORS[c.t]}"><div class="fallback">${esc(letter)}</div>${img}</div>`
+}
 function card(c,clickable=true){const stars=c.r==="S"?"★★★":c.r==="A"?"★★":"★";const rclass=c.r==="S"?"rarity-S":c.r==="A"?"rarity-A":"";const click=clickable?' data-company="'+c.id+'" onclick="showDetail(this.dataset.company)"':'';return '<article class="card '+rclass+'"'+click+'><div class="cardtop"><div class="name">'+esc(c.n)+'</div><span class="rarity">'+stars+'</span></div>'+logoMarkup(c)+'<div class="desc">'+esc(c.d)+'</div><div class="attack"><span>'+esc(c.a)+'</span><b>⚔ '+c.x+'</b></div><div class="type-stamp">'+esc(c.t)+'</div></article>'}
 function go(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll("[data-screen]").forEach(x=>x.classList.toggle("active",x.dataset.screen===id));if(id==="catalog")catalog();if(id==="market")market();if(id==="battle")team();window.scrollTo(0,0)}
 document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.screen)));
@@ -162,7 +170,7 @@ function showPackSummary(){document.getElementById("packCounter").textContent="C
 function chooseTypePack(){let type=prompt("タイプ名を入力：IT / 自動車 / 金融 / 小売 / エネルギー / ゲーム / サブスク");if(TYPES.includes(type))openPack("type",type)}
 function closePull(){document.getElementById("pullModal").classList.remove("show");packState={cards:[],index:-1,stage:"closed"}}
 function timer(){let left=43200000-(Date.now()-S.freeAt);document.getElementById("timer").textContent=left<=0?"受取可能":("あと "+Math.floor(left/3600000)+"時間 "+Math.floor(left%3600000/60000)+"分")}
-let filterType="all";function catalog(){let q=document.getElementById("query").value.toLowerCase(),f=document.getElementById("filter").value,items=DB.filter(c=>(filterType==="all"||c.t===filterType)&&(!q||(c.n+c.e).toLowerCase().includes(q))&&(f==="all"||(f==="owned"?qty(c.id)>0:qty(c.id)===0)));let got=DB.filter(c=>qty(c.id)>0).length;document.getElementById("catalogMeta").textContent=items.length+" / "+DB.length+"社 · サンプルデータ";document.getElementById("progress").textContent=Math.round(got/DB.length*100)+"% COMPLETE";document.getElementById("catalogGrid").innerHTML=items.length?items.map(c=>qty(c.id)?card(c):'<div class="card" style="opacity:.55"><div class="name">？？？？</div><div class="logo"><div class="fallback">?</div></div><div class="desc">未入手の企業カード</div><div class="attack"><span>'+c.t+'</span><b>---</b></div></div>').join(""):'<div class="empty">該当する会社はありません。</div>'}
+let filterType="all";function catalog(){let q=document.getElementById("query").value.toLowerCase(),f=document.getElementById("filter").value,items=DB.filter(c=>(filterType==="all"||c.t===filterType)&&(!q||(c.n+c.e).toLowerCase().includes(q))&&(f==="all"||(f==="owned"?qty(c.id)>0:qty(c.id)===0)));let got=DB.filter(c=>qty(c.id)>0).length;document.getElementById("catalogMeta").textContent=items.length+" / "+DB.length+"社 · 全7タイプ";document.getElementById("progress").textContent=Math.round(got/DB.length*100)+"% COMPLETE";document.getElementById("catalogGrid").innerHTML=items.length?items.map(c=>qty(c.id)?card(c):'<div class="card" style="opacity:.55"><div class="name">？？？？</div><div class="logo"><div class="fallback">?</div></div><div class="desc">未入手の企業カード</div><div class="attack"><span>'+c.t+'</span><b>---</b></div></div>').join(""):'<div class="empty">該当する会社はありません。</div>'}
 document.getElementById("tabs").innerHTML='<button class="active" data-t="all">すべて</button>'+TYPES.map(t=>'<button data-t="'+t+'">'+t+'</button>').join("");document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");filterType=b.dataset.t;catalog()});document.getElementById("query").oninput=catalog;document.getElementById("filter").onchange=catalog;
 function showDetail(id){let c=MAP[id],u=up(id),hp=Math.round(c.h*(u===2?1.5:u===1?1.2:1)),atk=Math.round(c.x*(u===2?1.3:u===1?1.1:1));go("detail");document.getElementById("detailPanel").innerHTML='<div class="detail"><div>'+cardLogo(c)+'</div><div><h2>'+esc(c.n)+'</h2><small class="muted">'+esc(c.e)+' · '+c.t+'</small><p>'+esc(c.d)+'</p><div class="stats"><div class="stat"><small>HP（ゲーム内）</small><b>'+hp+'</b></div><div class="stat"><small>攻撃力</small><b>'+atk+'</b></div><div class="stat"><small>保有擬似株</small><b>'+stock(id).toLocaleString()+'株</b></div><div class="stat"><small>仮想株価</small><b>'+money(c.p)+'</b></div></div><p><b>攻撃：</b>'+esc(c.a)+'　<b>ダメージ：</b>'+atk+'</p><div class="actions"><button class="btn blue" onclick="trade(\''+id+'\',1)">1株買う</button><button class="btn pale" onclick="trade(\''+id+'\',-1)">1株売る</button><button class="btn pale" onclick="trade(\''+id+'\',10)">10株買う</button></div><div class="foot">100株：キラ化・HP+20%。1,000株：金枠・HP+50%・攻撃+30%。このローカル版では筆頭株主の他プレイヤー判定はありません。</div></div></div>';bindCardTilt()}
 function cardLogo(c){const body=card(c,false).replace("</article>",'<div class="card-glare"></div></article>');return '<div class="card-3d-stage" data-card3d aria-label="カードをドラッグして立体表示を動かせます"><div class="card-3d-inner" data-card3d-inner>'+body+'</div><div class="tilt-hint"><span class="tilt-dot"></span>ドラッグ／マウスでカードを傾ける</div></div>'}
@@ -183,6 +191,36 @@ function team(){let owned=DB.filter(c=>qty(c.id)>0);document.getElementById("tea
 function toggle(id){if(S.selected.includes(id))S.selected=S.selected.filter(x=>x!==id);else if(S.selected.length<3)S.selected.push(id);else{alert("3枚まで選択できます");return}save();team()}
 function fight(){if(S.selected.length!==3){alert("カードを3枚選択してください");return}let me=S.selected.map(id=>Object.assign({},MAP[id],{hp:Math.round(MAP[id].h*(up(id)===2?1.5:up(id)===1?1.2:1))})),bot=[...DB].sort(()=>Math.random()-.5).slice(0,3).map(c=>Object.assign({},c,{hp:c.h})),i=0,j=0,log="⚔ BATTLE START\n",turn=0;while(i<3&&j<3&&turn<40){turn++;let a=me[i],b=bot[j],d=a.x+Math.floor(Math.random()*14);b.hp-=d;log+=a.n+" → "+b.n+" に "+d+" ダメージ\n";if(b.hp<=0){log+="💥 "+b.n+" がダウン\n";j++;if(j>=3)break}if(j<3){let e=bot[j],hit=e.x+Math.floor(Math.random()*10);a.hp-=hit;log+=e.n+" の反撃： "+a.n+" に "+hit+" ダメージ\n";if(a.hp<=0){log+="💥 "+a.n+" がダウン\n";i++}}}if(j>=3){S.wins++;S.cash+=5000;log+="\n🏆 WIN! +¥5,000"}else{S.losses++;S.cash+=1000;log+="\n敗北：参加報酬 +¥1,000"}save();document.getElementById("battleLog").textContent=log}
 function init(){header();document.getElementById("marketType").value="all";home();catalog();market();team();timer();setInterval(timer,1000);if(!S.started)setTimeout(()=>document.getElementById("starterModal").classList.add("show"),250)}
-init();
+async function loadExtraCompanies(){
+  if(!window.EXTRA_COMPANIES_GZIP) throw new Error("company-data.js が読み込まれていません");
+  if(typeof DecompressionStream==="undefined") throw new Error("このブラウザはgzip展開に対応していません");
+  const binary=atob(window.EXTRA_COMPANIES_GZIP);
+  const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const jsonText=await new Response(stream).text();
+  const rows=JSON.parse(jsonText);
+  if(!Array.isArray(rows)) throw new Error("企業データ形式が正しくありません");
+  const seen=new Set(DB.map(c=>c.id));
+  let added=0;
+  for(const row of rows){
+    if(!Array.isArray(row)||row.length<12) continue;
+    const [id,n,e,t,r,p,d,a,h,x,logoUrl,fallbackUrl]=row;
+    if(!id||seen.has(id)||!TYPE_ORDER.includes(t)||!logoUrl) continue;
+    DB.push({id,n:n||e||id,e:e||n||id,t,r:r||"D",p:Number(p)||1500,l:"",d:d||"企業情報を確認中。",a:a||"企業活動",h:Number(h)||100,x:Number(x)||85});
+    LOGO_ASSETS[id]=logoUrl;
+    if(fallbackUrl) LOGO_FALLBACKS[id]=fallbackUrl;
+    seen.add(id);
+    added++;
+  }
+  DB.sort((a,b)=>TYPE_ORDER.indexOf(a.t)-TYPE_ORDER.indexOf(b.t));
+  MAP=Object.fromEntries(DB.map(c=>[c.id,c]));
+  if(DB.length!==280) throw new Error("企業カード件数が想定と異なります: "+DB.length);
+  return {total:DB.length,added};
+}
+
+loadExtraCompanies().then(()=>init()).catch(error=>{
+console.error("Company catalog load failed:",error);
+const panel=document.getElementById("catalogMeta");if(panel)panel.textContent="企業データの読み込みに失敗しました。ページを再読み込みしてください。";
+});
 </script>
 </body></html>
