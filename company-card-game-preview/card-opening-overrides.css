@@ -1,0 +1,50 @@
+/* One-card-at-a-time company pack reveal */
+.modal-card.pack-reveal-modal{
+  width:min(760px,100%);
+  max-height:calc(100vh - 28px);
+  overflow-y:auto;
+  padding:28px 30px;
+}
+.pack-reveal-progress{display:flex;align-items:center;gap:12px;max-width:390px;margin:14px auto 4px;color:#71849a;font-size:10px;font-weight:850;font-variant-numeric:tabular-nums;}
+.pack-reveal-progress-track{height:5px;flex:1;border-radius:10px;background:#e9eff5;overflow:hidden;}
+.pack-reveal-progress-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#4d80b5,#94b9db);transition:width .35s ease;}
+.pack-reveal-stage{display:grid;place-items:center;padding:17px 0 12px;perspective:1600px;}
+.pack-card-flip{width:min(300px,68vw);aspect-ratio:5/7;position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.18,.72,.16,1);filter:drop-shadow(0 18px 25px rgba(26,48,72,.2));}
+.pack-card-flip.is-revealed{transform:rotateY(180deg);}
+.pack-card-back,.pack-card-front{position:absolute;inset:0;border-radius:19px;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+.pack-card-back{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 17px;border:7px solid #d7e2ed;color:#edf5fc;background:radial-gradient(circle at 50% 44%,#6e9bc5 0,#426f9e 42%,#24476c 100%);box-shadow:inset 0 0 0 2px #f8fbff,inset 0 0 0 5px #6a8eae;cursor:pointer;overflow:hidden;}
+.pack-card-back:before,.pack-card-back:after{content:"";position:absolute;inset:13px;border:1px solid rgba(255,255,255,.5);border-radius:11px;pointer-events:none;}
+.pack-card-back:after{inset:28px;border-color:rgba(255,255,255,.2);border-radius:50%;}
+.pack-back-top,.pack-back-bottom{position:relative;z-index:1;font-size:9px;letter-spacing:.2em;font-weight:950;text-shadow:0 2px 7px #183a5c;}
+.pack-back-emblem{position:relative;z-index:1;width:142px;height:142px;border:2px solid rgba(255,255,255,.75);border-radius:50%;display:grid;place-items:center;font-size:60px;font-weight:1000;letter-spacing:-.1em;color:#fff;text-shadow:0 5px 18px #17395d;box-shadow:0 0 0 9px rgba(255,255,255,.1),0 0 0 18px rgba(255,255,255,.06),inset 0 0 26px rgba(255,255,255,.18);}
+.pack-back-lines{position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 17px,rgba(255,255,255,.055) 18px 19px,transparent 20px 34px);pointer-events:none;}
+.pack-card-front{transform:rotateY(180deg);overflow:visible;}
+.pack-card-front>.company-card{width:100%;height:100%;min-height:0;max-width:none;aspect-ratio:5/7;}
+.pack-card-front .card-description{display:block!important;visibility:visible!important;opacity:1!important;}
+.pack-card-front .card-moves{display:block!important;}
+.pack-reveal-info{max-width:530px;margin:5px auto 14px;padding:16px 18px;border:1px solid #dfe8f1;border-radius:13px;background:#f8fbfe;opacity:0;transform:translateY(10px);visibility:hidden;transition:opacity .28s ease,transform .28s ease,visibility .28s ease;}
+.pack-reveal-info.is-visible{opacity:1;transform:none;visibility:visible;}
+.pack-reveal-info-kicker{font-size:8px;letter-spacing:.16em;color:#7d93aa;font-weight:900;}
+.pack-reveal-info h3{font-size:16px;margin:7px 0 6px;color:#29435f;}
+.pack-reveal-info h3 small{font-size:9px;font-weight:600;color:#8595a7;margin-left:5px;}
+.pack-reveal-info>p{font-size:11px;line-height:1.8;color:#5f7389;margin:0;}
+.pack-reveal-moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px;}
+.pack-reveal-move{display:flex;flex-direction:column;gap:4px;padding:9px 10px;background:#fff;border:1px solid #e5ebf2;border-radius:9px;}
+.pack-reveal-move b{font-size:9px;color:#45627f;}
+.pack-reveal-move span{font-size:8px;line-height:1.5;color:#8a98a8;}
+.pack-reveal-status{align-self:center;font-size:9px;color:#8291a3;}
+.pack-reveal-modal .opening-footer{align-items:center;justify-content:center;flex-wrap:wrap;}
+.pack-reveal-modal .opening-footer .primary-button{min-width:190px;}
+.company-summary{margin:12px 0 15px;padding:13px 15px;border:1px solid #e1e9f1;border-radius:11px;background:#f8fbfe;}
+.company-summary>b{display:block;margin-bottom:5px;color:#7188a0;font-size:9px;letter-spacing:.13em;font-weight:900;}
+.company-summary>p{display:block!important;visibility:visible!important;opacity:1!important;margin:0;color:#536b84;font-size:12px;line-height:1.85;}
+.card-detail-layout .company-card.card-showcase{transform:perspective(1100px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translate3d(0,var(--card-lift,0px),0)!important;}
+.card-detail-layout .company-card.card-showcase .card-description{display:block!important;visibility:visible!important;opacity:1!important;}
+@media(max-width:520px){
+  .modal-card.pack-reveal-modal{padding:21px 13px;}
+  .pack-reveal-stage{padding:12px 0 8px;}
+  .pack-card-flip{width:min(278px,76vw);}
+  .pack-reveal-info{padding:12px 13px;}
+  .pack-reveal-moves{grid-template-columns:1fr;}
+  .pack-reveal-status{width:100%;text-align:center;}
+}
