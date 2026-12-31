@@ -19,3 +19,4 @@ for (const [relative, contents] of Object.entries(files)) {
   fs.writeFileSync(target, contents, 'utf8');
 }
 console.log(`Built ${Object.keys(files).length} files from ${parts.length} bundle parts.`);
+require('./card-3d-patch.cjs')(dist);
